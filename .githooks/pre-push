@@ -1,0 +1,11 @@
+#!/bin/sh
+# Harness 本地 pre-push 钩子：推送前先跑确定性预检，避免把低级违规推到远端 CI。
+# 安装方式：python scripts/init_project.py --install-hooks
+
+echo "[harness pre-push] Running local pre-flight checks..."
+python scripts/local_preflight.py --skip-aicr
+STATUS=$?
+if [ $STATUS -ne 0 ]; then
+  echo "[harness pre-push] 预检未通过，已拦截 push。修复后再推送（严禁用 --no-verify 绕过）。"
+  exit $STATUS
+fi

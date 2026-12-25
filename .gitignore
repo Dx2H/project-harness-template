@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local AICR temporary drafts (正式 MR 归档请放到 .aicr/reports/ 并显式提交)
+.aicr/tmp/
+.aicr/subagents/
+.aicr/*.local.json

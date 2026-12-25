@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "project_name": "dx2h-project-template",
+  "github_owner": "Dx2H",
+  "governance_paths": [
+    "AGENTS.md",
+    "harness.config.json",
+    ".agents/rules/**",
+    ".agents/skills/**",
+    ".aicr/rubric.json",
+    ".aicr/comment.schema.json",
+    ".github/CODEOWNERS",
+    ".github/workflows/**",
+    "scripts/**"
+  ],
+  "dependency_manifests": [
+    "pyproject.toml",
+    "requirements*.txt",
+    "setup.py",
+    "setup.cfg",
+    "package.json",
+    "CMakeLists.txt"
+  ],
+  "modules": {
+    "module_a": {
+      "label": "Module A (Core / Algorithm)",
+      "paths": ["src/module_a/**"],
+      "python_prefixes": ["module_a", "src.module_a"],
+      "owners": ["Dx2H"]
+    },
+    "module_b": {
+      "label": "Module B (Adapters / Operators)",
+      "paths": ["src/module_b/**"],
+      "python_prefixes": ["module_b", "src.module_b"],
+      "owners": ["Dx2H"]
+    },
+    "module_c": {
+      "label": "Module C (Interfaces / Pipeline)",
+      "paths": ["src/module_c/**"],
+      "python_prefixes": ["module_c", "src.module_c"],
+      "owners": ["Dx2H"]
+    }
+  },
+  "dependency_policy": {
+    "description": "默认分层示例：module_a(核心算法)不得反向依赖 module_b/module_c；module_b 不得依赖 module_c。",
+    "forbidden_imports": [
+      {
+        "from_module": "module_a",
+        "to_module": "module_b",
+        "rule_id": "ARCH-001",
+        "reason": "核心算法层不得反向依赖适配/算子实现层"
+      },
+      {
+        "from_module": "module_a",
+        "to_module": "module_c",
+        "rule_id": "ARCH-001",
+        "reason": "核心算法层不得反向依赖上层接口或流水线层"
+      },
+      {
+        "from_module": "module_b",
+        "to_module": "module_c",
+        "rule_id": "ARCH-002",
+        "reason": "适配/算子层不得依赖上层编排接口层"
+      }
+    ],
+    "forbidden_external_imports": {
+      "module_a": []
+    }
+  },
+  "maintenance_guard": {
+    "max_changed_files_without_label": 18,
+    "max_changed_lines_without_label": 800,
+    "max_touched_modules_without_label": 3,
+    "flag_added_markers": ["TODO", "FIXME", "HACK", "XXX"],
+    "exempt_labels": {
+      "large_refactor": "large-refactor",
+      "governance": "governance-change",
+      "dependency": "dependency-change"
+    }
+  },
+  "owner_policy": {
+    "mode": "solo",
+    "solo_owner": "Dx2H",
+    "solo_approval_command": "/approve-as-owner",
+    "allow_self_approval_in_team_mode": false,
+    "min_approvals_per_touched_module": 1
+  },
+  "rules_budget": {
+    "max_file_bytes": 24000,
+    "warn_total_bytes": 60000,
+    "max_agents_md_bytes": 4096
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "description": "Dx2H 统一 AICR 二维评分卡：Severity（严重程度） × Confidence（置信度）。所有子 Agent 初评与主 Agent 仲裁必须遵循同一标尺。",
+  "severity_levels": {
+    "P0": {
+      "label": "Critical / Blocker",
+      "description": "必然导致崩溃、数据/安全损坏、秘密泄露、核心数值错误、或硬架构边界违规。",
+      "blocking": true,
+      "min_confidence_to_block": 0.7,
+      "min_confidence_for_inline": 0.7
+    },
+    "P1": {
+      "label": "Major / High Risk",
+      "description": "高概率功能缺陷、边界漏判、破坏公共契约、缺少回归验证、或明显异常维护。",
+      "blocking": true,
+      "min_confidence_to_block": 0.8,
+      "min_confidence_for_inline": 0.8
+    },
+    "P2": {
+      "label": "Minor / Maintainability",
+      "description": "可读性、轻微性能损耗、重复逻辑或局部设计异味，不影响核心正确性。",
+      "blocking": false,
+      "min_confidence_to_block": null,
+      "min_confidence_for_inline": 0.8
+    },
+    "P3": {
+      "label": "Nit / Info",
+      "description": "命名、注释、轻微风格建议，仅作参考，不阻断合并。",
+      "blocking": false,
+      "min_confidence_to_block": null,
+      "min_confidence_for_inline": 0.9
+    }
+  },
+  "confidence_anchors": {
+    "0.90-1.00": "已通过单测/复现验证，或代码中存在 100% 确定的逻辑/架构违规。",
+    "0.80-0.89": "存在清晰静态执行路径与明确触发条件，误报风险极低。",
+    "0.60-0.79": "高度可疑，但依赖外部输入、运行时配置或跨仓库上下文才能最终确认。",
+    "0.00-0.59": "纯启发式怀疑或待证实猜测；不得作为 inline comment，仅放 watchlist。"
+  },
+  "evidence_types": ["reproduced", "static_trace", "heuristic"],
+  "limits": {
+    "max_inline_comments_per_mr": 20,
+    "require_master_adjudication": true
+  }
+}

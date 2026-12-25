@@ -1,0 +1,25 @@
+# Dx2H Harness — 模块 Owner 责任矩阵
+# 注意：本文件必须与 harness.config.json 中的 modules.*.owners 保持一致（由 scripts/rules_check.py 校验）。
+#
+# 当前模式：solo（项目仅 @Dx2H 一位人类 Owner）
+* @Dx2H
+/AGENTS.md @Dx2H
+/harness.config.json @Dx2H
+/.agents/ @Dx2H
+/.aicr/rubric.json @Dx2H
+/.aicr/comment.schema.json @Dx2H
+/.github/ @Dx2H
+/scripts/ @Dx2H
+/src/module_a/ @Dx2H
+/src/module_b/ @Dx2H
+/src/module_c/ @Dx2H
+
+# ------------------------------------------------------------------------------
+# 未来多人协作扩容模板（切换 harness.config.json 的 owner_policy.mode 为 "team" 后取消注释并替换）
+# 示例：A 模块 5 人，B 模块 3 人，C 模块 3 人；
+# 若 PR 同时修改 A/B/C，owner-matrix.yml 会强制校验每个命中模块至少 1 人 Approved。
+#
+# /src/module_a/ @a-owner-1 @a-owner-2 @a-owner-3 @a-owner-4 @a-owner-5
+# /src/module_b/ @b-owner-1 @b-owner-2 @b-owner-3
+# /src/module_c/ @c-owner-1 @c-owner-2 @c-owner-3
+# ------------------------------------------------------------------------------

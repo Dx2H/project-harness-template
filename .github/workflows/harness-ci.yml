@@ -1,0 +1,62 @@
+name: Harness CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run rules directory health check
+        run: python scripts/rules_check.py
+
+      - name: Run deterministic architecture and maintenance guard
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python scripts/arch_guard.py --base "$BASE_SHA" --head "$HEAD_SHA" --labels-json "$PR_LABELS" --json-out .aicr/arch-report.json
+          else
+            python scripts/arch_guard.py --base HEAD~1 --head HEAD --allow-missing-base --json-out .aicr/arch-report.json
+          fi
+
+      - name: Run harness self-tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate AICR report (if added/updated in PR)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED_REPORTS=$(git diff --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA" -- '.aicr/reports/*.json' | grep -v '\.github-review\.json$' || true)
+          if [ -n "$CHANGED_REPORTS" ]; then
+            MODULES=$(python -c "import json; d=json.load(open('.aicr/arch-report.json', encoding='utf-8')); print(','.join(d.get('touched_modules', [])))")
+            for REPORT in $CHANGED_REPORTS; do
+              python scripts/aicr_validate.py --report "$REPORT" --touched-modules "$MODULES" --render-md .aicr/review-pack.md
+              cat .aicr/review-pack.md >> "$GITHUB_STEP_SUMMARY"
+            done
+          else
+            echo "本次 PR 未新增或更新 .aicr/reports/*.json 仲裁报告，跳过 AICR 阻断校验。" >> "$GITHUB_STEP_SUMMARY"
+          fi
