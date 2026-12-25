@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -38,7 +38,8 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ]; then
             python scripts/arch_guard.py --base "$BASE_SHA" --head "$HEAD_SHA" --labels-json "$PR_LABELS" --json-out .aicr/arch-report.json
           else
-            python scripts/arch_guard.py --base HEAD~1 --head HEAD --allow-missing-base --json-out .aicr/arch-report.json
+            # push 到 main 的提交（如初始建仓或已获批合并的 PR）本身不含 PR 标签，保留 AST/告警检查，仅放宽标签硬阻断
+            python scripts/arch_guard.py --base HEAD~1 --head HEAD --allow-missing-base --no-strict-labels --json-out .aicr/arch-report.json
           fi
 
       - name: Run harness self-tests

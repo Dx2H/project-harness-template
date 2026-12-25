@@ -39,7 +39,10 @@ def load_rubric(repo_root: Path) -> dict[str, Any]:
 
 
 def normalize_relpath(raw: str) -> str:
-    return raw.strip().replace("\\", "/").lstrip("./")
+    norm = raw.strip().replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm.lstrip("/")
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:

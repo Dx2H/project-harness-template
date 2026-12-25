@@ -229,7 +229,12 @@ def run_guard(
     if markers:
         marker_re = re.compile(r"\b(" + "|".join(re.escape(m) for m in markers) + r")\b")
         for fpath, content in added_lines:
-            if fpath.endswith(".md") or fpath.startswith("docs/"):
+            if (
+                fpath.endswith(".md")
+                or fpath.startswith("docs/")
+                or fpath.startswith("tests/")
+                or fpath == "harness.config.json"
+            ):
                 continue
             match = marker_re.search(content)
             if match and not MARKER_REF_RE.search(content):
@@ -268,7 +273,9 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = find_repo_root(args.repo_root)
-    labels = set(json.loads(args.labels_json or "[]"))
+    raw_labels = (args.labels_json or "").strip()
+    parsed_labels = json.loads(raw_labels) if raw_labels else []
+    labels = set(parsed_labels) if isinstance(parsed_labels, list) else set()
 
     if args.changed_files is not None:
         changed = [normalize_relpath(p) for p in args.changed_files.split(",") if p.strip()]

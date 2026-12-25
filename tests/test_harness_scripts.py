@@ -18,7 +18,7 @@ import aicr_validate  # noqa: E402
 import arch_guard  # noqa: E402
 import owner_matrix_check  # noqa: E402
 import rules_check  # noqa: E402
-from _harness_lib import load_config, load_rubric  # noqa: E402
+from _harness_lib import load_config, load_rubric, normalize_relpath  # noqa: E402
 
 
 class HarnessScriptsTest(unittest.TestCase):
@@ -39,6 +39,12 @@ class HarnessScriptsTest(unittest.TestCase):
     def test_repo_rules_pass(self) -> None:
         errors, _warnings = rules_check.check_rules(REPO_ROOT)
         self.assertEqual(errors, [])
+
+    def test_normalize_relpath_preserves_dotfiles(self) -> None:
+        self.assertEqual(normalize_relpath(".agents/rules/architecture.md"), ".agents/rules/architecture.md")
+        self.assertEqual(normalize_relpath("./.github/workflows/ci.yml"), ".github/workflows/ci.yml")
+        self.assertEqual(normalize_relpath("./src/module_a/x.py"), "src/module_a/x.py")
+        self.assertEqual(normalize_relpath("/src\\module_b\\y.py"), "src/module_b/y.py")
 
     def test_rules_check_catches_bad_candidate_and_codeowners_drift(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
